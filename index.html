@@ -308,8 +308,14 @@ footer .r small{color:rgba(255,255,255,.7);font-size:20px;opacity:1}
 .moments.follow .hint.show{opacity:1}
 .moments.follow .gal,.moments.follow .hint,.moments.follow .hint button{cursor:none}
 /* titles +2px */
-.jtitle{font-size:74px}
-.moments h2{font-size:74px}
+.jtitle{font-size:80px}
+.moments h2{font-size:80px}
+/* no horizontal scroll; Shaping the Future spacing */
+html{overflow-x:hidden;scrollbar-gutter:stable}
+#app{overflow-x:clip}
+.shape h2{top:136px}
+.shape .k{top:104px}
+.shape h2{top:210px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -436,7 +442,7 @@ footer .r small{color:rgba(255,255,255,.7);font-size:20px;opacity:1}
 
 <!-- 6. Shaping the Future -->
 <section class="shape" aria-label="Shaping the Future">
-  <p class="k">Shaping the Future</p>
+  <p class="k">Shaping The Future</p>
   <h2>과학과 의학을 잇는 교육,<br>미래 의료를 움직일 인재.</h2>
   <div class="sc-wrap">
     <a class="sc" href="#"><span class="go"><span class="ri" aria-hidden="true">&#xea70;</span></span><span class="tx"><b>모집 요강</b><em>Application Guidelines</em></span></a>
@@ -488,7 +494,7 @@ footer .r small{color:rgba(255,255,255,.7);font-size:20px;opacity:1}
 
   /* 화면 폭에 맞춰 1920px 디자인을 확대/축소 */
   function fit(){
-    z=window.innerWidth/1920;
+    z=document.documentElement.clientWidth/1920;
     app.style.zoom=z;
     SH=window.innerHeight/z;
     document.documentElement.style.setProperty('--sh',SH+'px');
@@ -503,7 +509,7 @@ footer .r small{color:rgba(255,255,255,.7);font-size:20px;opacity:1}
     if(introDone) return; introDone=true;
     timers.forEach(clearTimeout);
     hero.classList.remove('s1'); hero.classList.add('s2');
-    document.documentElement.style.overflow='';
+    document.documentElement.style.overflow=''; requestAnimationFrame(fit);
   }
   if(reduce){ hero.classList.add('s2'); introDone=true; }
   else{
@@ -551,11 +557,11 @@ footer .r small{color:rgba(255,255,255,.7);font-size:20px;opacity:1}
     var cvTop=(SH-960)/2, kx=(1920-KW)/2+7.49;
     var ky=cvTop+286+68*ease(seg(t,7,8));
     var e=ease(seg(t,4.4,5.5)), e2=ease(seg(t,5.5,6.2));
-    var w=lerp(1920,KW,e), h=lerp(SH,KH,e), cx=lerp(960,kx+KW/2,e), cy=lerp(SH/2,ky+KH/2,e);
+    var w=lerp(1900,KW,e), h=lerp(SH-20,KH,e), cx=lerp(960,kx+KW/2,e), cy=lerp(SH/2,ky+KH/2,e);
     var k=1-e2; w*=k; h*=k;
     kr.setAttribute('x',cx-w/2); kr.setAttribute('y',cy-h/2);
     kr.setAttribute('width',Math.max(w,0)); kr.setAttribute('height',Math.max(h,0));
-    var rx=Math.min(lerp(0,28,e),w/2,h/2); kr.setAttribute('rx',rx); kr.setAttribute('ry',rx);
+    var rx=Math.min(lerp(20,28,e),w/2,h/2); kr.setAttribute('rx',rx); kr.setAttribute('ry',rx);
     kp.forEach(function(pp){ pp.setAttribute('transform','translate('+kx+' '+ky+')'); });
 
     setShow(jtitle,seg(t,6,7),30);
