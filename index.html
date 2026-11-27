@@ -297,6 +297,19 @@ footer .r small{color:rgba(255,255,255,.7);font-size:20px;opacity:1}
 .hero-final h2 .ln:nth-child(5){transition-delay:3.1s}
 .hero.s2 .hero-final h2 .ln{background-position:0 0}
 .hero-final h2 .ln:nth-child(n+3){background-image:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;transition:none}
+/* Our Moments: gallery moves only when the round button is pressed and dragged */
+.gal{cursor:default}
+.hint{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.gal.drag~.hint{cursor:grabbing}
+.hint button{cursor:inherit}
+.hint button:disabled{pointer-events:none}
+/* follow mode (mouse devices): button hidden until the pointer is inside the photo box */
+.moments.follow .hint:not(.show){opacity:0!important;pointer-events:none}
+.moments.follow .hint.show{opacity:1}
+.moments.follow .gal,.moments.follow .hint,.moments.follow .hint button{cursor:none}
+/* titles +2px */
+.jtitle{font-size:74px}
+.moments h2{font-size:74px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -574,24 +587,26 @@ footer .r small{color:rgba(255,255,255,.7);font-size:20px;opacity:1}
     if(x>b.max){ x=b.max; vx=0; } if(x<b.min){ x=b.min; vx=0; }
     paint(); if(Math.abs(vx)>.3&&!down) raf=requestAnimationFrame(glide);
   }
-  gal.addEventListener('pointerdown',function(ev){
-    down=true; cancelAnimationFrame(raf); track.style.transition=''; gal.classList.add('drag');
+  var moved=false, capEl=hint;
+  var onDown=function(ev){
+    capEl=ev.currentTarget; down=true; moved=false; cancelAnimationFrame(raf); track.style.transition=''; gal.classList.add('drag');
     sx=ev.clientX; sxPos=x; lastX=ev.clientX; lastT=performance.now(); vx=0;
-    gal.setPointerCapture(ev.pointerId);
-  });
-  gal.addEventListener('pointermove',function(ev){
+  };
+  var onMove=function(ev){
     if(!down) return;
+    if(!moved){ if(Math.abs(ev.clientX-sx)<5) return; moved=true; try{capEl.setPointerCapture(ev.pointerId);}catch(e){} }
     var b=bounds(), dx=(ev.clientX-sx)/z, nx=sxPos+dx;
     if(nx>b.max) nx=b.max+(nx-b.max)*.3; if(nx<b.min) nx=b.min+(nx-b.min)*.3;
     var now=performance.now(); vx=((ev.clientX-lastX)/z)*(16/Math.max(now-lastT,1)); lastX=ev.clientX; lastT=now;
     x=nx; paint(); gal.classList.add('moved');
-  });
+  };
+  [gal,hint].forEach(function(el){ el.addEventListener('pointerdown',onDown); el.addEventListener('pointermove',onMove); el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); });
   function end(){
     if(!down) return; down=false; gal.classList.remove('drag');
     var b=bounds(); if(x>b.max||x<b.min){ x=clamp(x,b.min,b.max); track.style.transition='transform .4s var(--ease)'; paint(); setTimeout(function(){ track.style.transition=''; },420); }
     else raf=requestAnimationFrame(glide);
   }
-  gal.addEventListener('pointerup',end); gal.addEventListener('pointercancel',end);
+
   gal.addEventListener('dragstart',function(e){ e.preventDefault(); });
   function stepGallery(direction){
     cancelAnimationFrame(raf); vx=0;
@@ -600,6 +615,26 @@ footer .r small{color:rgba(255,255,255,.7);font-size:20px;opacity:1}
   }
   prev.addEventListener('click',function(){ stepGallery(1); });
   next.addEventListener('click',function(){ stepGallery(-1); });
+  /* round button follows the mouse, only inside the photo box */
+  var mom=document.querySelector('.moments');
+  if(window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+    mom.classList.add('follow');
+    var hx=1392,hy=616,tx=hx,ty=hy,shown=false,loop=0;
+    var place=function(){ hint.style.left=(hx-56)+'px'; hint.style.top=(hy-56)+'px'; };
+    var tick=function(){ hx+=(tx-hx)*.22; hy+=(ty-hy)*.22; place(); if(Math.abs(tx-hx)>.3||Math.abs(ty-hy)>.3) loop=requestAnimationFrame(tick); else loop=0; };
+    window.addEventListener('pointermove',function(ev){
+      if(ev.pointerType==='touch') return;
+      var g=gal.getBoundingClientRect(), m=mom.getBoundingClientRect();
+      var inside=ev.clientX>=g.left&&ev.clientX<=g.right&&ev.clientY>=g.top&&ev.clientY<=g.bottom;
+      if(inside||down){
+        var cx=Math.min(Math.max(ev.clientX,g.left+56*z),g.right-56*z), cy=Math.min(Math.max(ev.clientY,g.top+56*z),g.bottom-56*z);
+        tx=(cx-m.left)/z; ty=(cy-m.top)/z;
+        if(!shown){ hx=tx; hy=ty; shown=true; hint.classList.add('show'); place(); }
+        if(!loop) loop=requestAnimationFrame(tick);
+      } else if(shown){ shown=false; hint.classList.remove('show'); }
+    },{passive:true});
+    document.addEventListener('mouseleave',function(){ shown=false; hint.classList.remove('show'); });
+  }
   paint();
 
   fit();
